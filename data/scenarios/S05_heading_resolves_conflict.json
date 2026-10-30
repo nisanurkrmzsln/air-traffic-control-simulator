@@ -1,0 +1,33 @@
+{
+  "id": "S05",
+  "name": "Yön komutuyla riskin azalması",
+  "description": "S03 ile aynı durum; THY431 t=30 sn'de 135° yön komutu alır.",
+  "duration_s": 400,
+  "aircraft": [
+    {
+      "id": "THY431",
+      "x": -25,
+      "y": 0,
+      "altitude_ft": 35000,
+      "speed_kt": 360,
+      "heading_deg": 90
+    },
+    {
+      "id": "PGT218",
+      "x": 0,
+      "y": -25,
+      "altitude_ft": 35000,
+      "speed_kt": 360,
+      "heading_deg": 0
+    }
+  ],
+  "commands": [
+    {
+      "time_s": 30,
+      "command_type": "SET_HEADING",
+      "aircraft_id": "THY431",
+      "value": 135
+    }
+  ],
+  "expected": "Başta uyarı çıkar, dönüşten sonra uyarı çözülür."
+}

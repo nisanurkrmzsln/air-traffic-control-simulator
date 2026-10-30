@@ -1,0 +1,13 @@
+{
+  "id": "S06",
+  "name": "Yoğun hava sahası (12 uçak)",
+  "description": "Seed ile üretilen 12 uçaklı yoğun trafik.",
+  "seed": 42,
+  "duration_s": 600,
+  "random_traffic": {
+    "count": 12,
+    "area_nm": 60,
+    "prefix": "DNS"
+  },
+  "expected": "Birden fazla yakınlaşma uyarısı beklenir; aynı seed aynı sonucu verir."
+}

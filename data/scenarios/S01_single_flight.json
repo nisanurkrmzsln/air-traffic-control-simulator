@@ -1,0 +1,17 @@
+{
+  "id": "S01",
+  "name": "Tek uçağın düz uçuşu",
+  "description": "THY431 sabit yön, hız ve irtifada doğuya uçar.",
+  "duration_s": 300,
+  "aircraft": [
+    {
+      "id": "THY431",
+      "x": -20,
+      "y": 0,
+      "altitude_ft": 30000,
+      "speed_kt": 450,
+      "heading_deg": 90
+    }
+  ],
+  "expected": "Uyarı oluşmaz; uçak 300 sn'de 37.5 NM doğuya ilerler."
+}

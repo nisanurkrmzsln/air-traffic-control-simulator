@@ -1,0 +1,25 @@
+{
+  "id": "S07",
+  "name": "Duraklatma / devam / sıfırlama",
+  "description": "Kontrol butonlarını denemek için iki uçaklı basit senaryo.",
+  "duration_s": 600,
+  "aircraft": [
+    {
+      "id": "THY431",
+      "x": -30,
+      "y": -10,
+      "altitude_ft": 31000,
+      "speed_kt": 400,
+      "heading_deg": 70
+    },
+    {
+      "id": "PGT218",
+      "x": -30,
+      "y": 10,
+      "altitude_ft": 31000,
+      "speed_kt": 400,
+      "heading_deg": 110
+    }
+  ],
+  "expected": "Duraklatınca zaman ve konumlar değişmez; sıfırlayınca başlangıca dönülür."
+}

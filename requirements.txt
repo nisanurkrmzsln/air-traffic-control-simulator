@@ -1,0 +1,10 @@
+# Arayüz (masaüstü radar ekranı). Simülasyon motoru ve testler PySide6 olmadan da çalışır.
+PySide6>=6.6
+
+# Test
+pytest>=8.0
+
+# İleri aşamada eklenebilir (şimdilik gerekmiyor):
+# numpy
+# pyqtgraph
+# networkx

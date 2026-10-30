@@ -1,0 +1,42 @@
+"""Komut veri modeli."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from enum import Enum
+from typing import Any, Optional
+
+
+class CommandType(str, Enum):
+    SET_HEADING = "SET_HEADING"
+    SET_ALTITUDE = "SET_ALTITUDE"
+    SET_SPEED = "SET_SPEED"
+    ASSIGN_ROUTE = "ASSIGN_ROUTE"
+    PAUSE_SIMULATION = "PAUSE_SIMULATION"
+    RESUME_SIMULATION = "RESUME_SIMULATION"
+    RESET_SIMULATION = "RESET_SIMULATION"
+
+
+class CommandStatus(str, Enum):
+    PENDING = "PENDING"
+    APPLIED = "APPLIED"
+    REJECTED = "REJECTED"
+
+
+AIRCRAFT_COMMANDS = {
+    CommandType.SET_HEADING,
+    CommandType.SET_ALTITUDE,
+    CommandType.SET_SPEED,
+    CommandType.ASSIGN_ROUTE,
+}
+
+
+@dataclass
+class Command:
+    command_id: int
+    command_type: CommandType
+    aircraft_id: Optional[str] = None
+    value: Any = None
+    created_time_s: float = 0.0
+    applied_time_s: Optional[float] = None
+    status: CommandStatus = CommandStatus.PENDING
+    message: str = ""

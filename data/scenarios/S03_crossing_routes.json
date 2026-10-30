@@ -1,0 +1,25 @@
+{
+  "id": "S03",
+  "name": "Kesişen rotalar, aynı irtifa",
+  "description": "Aynı irtifada, aynı anda kesişme noktasına gelen iki uçak.",
+  "duration_s": 400,
+  "aircraft": [
+    {
+      "id": "THY431",
+      "x": -25,
+      "y": 0,
+      "altitude_ft": 35000,
+      "speed_kt": 360,
+      "heading_deg": 90
+    },
+    {
+      "id": "PGT218",
+      "x": 0,
+      "y": -25,
+      "altitude_ft": 35000,
+      "speed_kt": 360,
+      "heading_deg": 0
+    }
+  ],
+  "expected": "Başlangıçta UYARI, sonra KRİTİK uyarı; ayırma ihlali oluşur."
+}

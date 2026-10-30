@@ -1,0 +1,25 @@
+{
+  "id": "S02",
+  "name": "Paralel ve güvenli uçuş",
+  "description": "İki uçak aynı yön/hızda, 15 NM arayla uçar.",
+  "duration_s": 600,
+  "aircraft": [
+    {
+      "id": "THY431",
+      "x": -30,
+      "y": 0,
+      "altitude_ft": 33000,
+      "speed_kt": 420,
+      "heading_deg": 90
+    },
+    {
+      "id": "PGT218",
+      "x": -30,
+      "y": 15,
+      "altitude_ft": 33000,
+      "speed_kt": 420,
+      "heading_deg": 90
+    }
+  ],
+  "expected": "Hiç uyarı oluşmaz."
+}

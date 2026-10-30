@@ -1,0 +1,53 @@
+{
+  "id": "S09",
+  "name": "Waypoint rotası",
+  "description": "THY431 üç waypoint'i sırayla izler; ALPHA'da alçalmaya başlar.",
+  "duration_s": 1200,
+  "waypoints": [
+    {
+      "id": "ALPHA",
+      "x": 20,
+      "y": 20,
+      "altitude_ft": 28000
+    },
+    {
+      "id": "BRAVO",
+      "x": 50,
+      "y": 20
+    },
+    {
+      "id": "CHARLIE",
+      "x": 50,
+      "y": -20
+    }
+  ],
+  "aircraft": [
+    {
+      "id": "THY431",
+      "x": -20,
+      "y": 0,
+      "altitude_ft": 33000,
+      "speed_kt": 400,
+      "heading_deg": 0,
+      "route": [
+        {
+          "id": "ALPHA",
+          "x": 20,
+          "y": 20,
+          "altitude_ft": 28000
+        },
+        {
+          "id": "BRAVO",
+          "x": 50,
+          "y": 20
+        },
+        {
+          "id": "CHARLIE",
+          "x": 50,
+          "y": -20
+        }
+      ]
+    }
+  ],
+  "expected": "Uçak sırayla ALPHA, BRAVO, CHARLIE noktalarına ulaşır."
+}

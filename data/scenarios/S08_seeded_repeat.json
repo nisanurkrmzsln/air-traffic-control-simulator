@@ -1,0 +1,13 @@
+{
+  "id": "S08",
+  "name": "Seed ile tekrarlanabilir deney",
+  "description": "Aynı seed ile aynı rastgele trafik; sonuçlar karşılaştırılabilir.",
+  "seed": 2026,
+  "duration_s": 600,
+  "random_traffic": {
+    "count": 6,
+    "area_nm": 40,
+    "prefix": "RND"
+  },
+  "expected": "Aynı seed ile iki çalıştırma birebir aynı olay kaydını üretir."
+}
