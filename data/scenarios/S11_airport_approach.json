@@ -1,0 +1,83 @@
+{
+  "id": "S11",
+  "name": "Havalimanı Yaklaşma ve Paralel Pist ILS İnişi",
+  "description": "İstanbul Havalimanı Pist 35L ve 35R için yaklaşma hattındaki uçakların ILS ile süzülüş ve iniş operasyonu.",
+  "duration_s": 500.0,
+  "airports": [
+    {
+      "icao": "LTFM",
+      "name": "İstanbul Havalimanı",
+      "x": 0.0,
+      "y": 0.0,
+      "elevation_ft": 300.0,
+      "runways": [
+        {
+          "id": "35L",
+          "start_x": -0.8,
+          "start_y": -1.8,
+          "end_x": -0.8,
+          "end_y": 1.8,
+          "elevation_ft": 300.0,
+          "ils_cone_length_nm": 15.0
+        },
+        {
+          "id": "35R",
+          "start_x": 0.8,
+          "start_y": -1.8,
+          "end_x": 0.8,
+          "end_y": 1.8,
+          "elevation_ft": 300.0,
+          "ils_cone_length_nm": 15.0
+        }
+      ]
+    }
+  ],
+  "waypoints": [
+    {"id": "BIG", "x": -15.0, "y": -20.0},
+    {"id": "GAYDU", "x": 15.0, "y": -20.0},
+    {"id": "INB01", "x": -0.8, "y": -12.0, "altitude_ft": 4000.0},
+    {"id": "INB02", "x": 0.8, "y": -12.0, "altitude_ft": 4000.0}
+  ],
+  "aircraft": [
+    {
+      "id": "THY101",
+      "aircraft_type": "B738",
+      "x": -0.8,
+      "y": -10.0,
+      "altitude_ft": 3500.0,
+      "speed_kt": 160.0,
+      "heading_deg": 0.0,
+      "squawk_code": "2101",
+      "destination_airport": "LTFM",
+      "assigned_runway_id": "35L",
+      "flight_state": "APPROACH"
+    },
+    {
+      "id": "PGT202",
+      "aircraft_type": "A320",
+      "x": 0.8,
+      "y": -14.0,
+      "altitude_ft": 4800.0,
+      "speed_kt": 170.0,
+      "heading_deg": 0.0,
+      "squawk_code": "2202",
+      "destination_airport": "LTFM",
+      "assigned_runway_id": "35R",
+      "flight_state": "APPROACH"
+    },
+    {
+      "id": "DLH303",
+      "aircraft_type": "A320",
+      "x": -15.0,
+      "y": -18.0,
+      "altitude_ft": 7000.0,
+      "speed_kt": 220.0,
+      "heading_deg": 40.0,
+      "squawk_code": "3301",
+      "destination_airport": "LTFM",
+      "route": [
+        {"id": "INB01", "x": -0.8, "y": -12.0, "altitude_ft": 4000.0}
+      ]
+    }
+  ]
+}

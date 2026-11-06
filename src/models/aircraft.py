@@ -5,7 +5,7 @@ import math
 from collections import deque
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Deque, List, Optional, Tuple
+from typing import Deque, Dict, List, Optional, Tuple
 
 from src.core.units import normalize_heading
 from src.models.waypoint import Waypoint
@@ -15,6 +15,39 @@ class FlightState(str, Enum):
     CRUISE = "CRUISE"
     CLIMB = "CLIMB"
     DESCEND = "DESCEND"
+    APPROACH = "APPROACH"
+    LANDED = "LANDED"
+    HOLDING = "HOLDING"
+
+
+# Havacılıkta yaygın uçak tipleri için standart performans profilleri
+AIRCRAFT_PERFORMANCE_PROFILES: Dict[str, dict] = {
+    "B738": {
+        "min_speed_kt": 135.0, "max_speed_kt": 460.0, "max_altitude_ft": 41000.0,
+        "max_turn_rate_deg_s": 3.0, "acceleration_kt_s": 2.5,
+        "climb_rate_fpm": 2500.0, "descent_rate_fpm": 2200.0, "fuel_burn_rate_kg_s": 0.68
+    },
+    "A320": {
+        "min_speed_kt": 130.0, "max_speed_kt": 470.0, "max_altitude_ft": 39800.0,
+        "max_turn_rate_deg_s": 3.0, "acceleration_kt_s": 2.3,
+        "climb_rate_fpm": 2400.0, "descent_rate_fpm": 2000.0, "fuel_burn_rate_kg_s": 0.65
+    },
+    "B77W": {
+        "min_speed_kt": 150.0, "max_speed_kt": 510.0, "max_altitude_ft": 43100.0,
+        "max_turn_rate_deg_s": 2.5, "acceleration_kt_s": 1.8,
+        "climb_rate_fpm": 2800.0, "descent_rate_fpm": 2400.0, "fuel_burn_rate_kg_s": 1.80
+    },
+    "C172": {
+        "min_speed_kt": 55.0, "max_speed_kt": 135.0, "max_altitude_ft": 14000.0,
+        "max_turn_rate_deg_s": 4.5, "acceleration_kt_s": 3.0,
+        "climb_rate_fpm": 700.0, "descent_rate_fpm": 700.0, "fuel_burn_rate_kg_s": 0.015
+    },
+    "F16": {
+        "min_speed_kt": 140.0, "max_speed_kt": 750.0, "max_altitude_ft": 50000.0,
+        "max_turn_rate_deg_s": 6.0, "acceleration_kt_s": 5.0,
+        "climb_rate_fpm": 8000.0, "descent_rate_fpm": 6000.0, "fuel_burn_rate_kg_s": 1.20
+    },
+}
 
 
 @dataclass
@@ -54,6 +87,16 @@ class Aircraft:
         default_factory=lambda: deque(maxlen=40), repr=False, compare=False
     )
 
+    # Gelişmiş ATC ve Operasyonel Alanlar
+    squawk_code: str = "2000"
+    emergency: Optional[str] = None          # None, "MAYDAY", "PAN_PAN", "RADIO_FAILURE", "LOW_FUEL"
+    fuel_kg: float = 10000.0                 # Kalan yakıt (kg)
+    fuel_burn_rate_kg_s: float = 0.60        # Yakıt tüketim hızı (kg/saniye)
+    destination_airport: str = ""            # Hedef havaalanı ICAO (örn. "LTFM")
+    assigned_runway_id: Optional[str] = None # İniş için tahsis edilen pist ("35L")
+    holding_waypoint_id: Optional[str] = None# Bekleme noktası
+    holding_timer_s: float = 0.0             # Bekleme turu zamanlayıcısı
+
     def __post_init__(self) -> None:
         if not isinstance(self.aircraft_id, str) or not self.aircraft_id.strip():
             raise ValueError("aircraft_id boş olamaz")
@@ -82,3 +125,13 @@ class Aircraft:
             self.target_speed_kt = self.speed_kt
         if self.target_altitude_ft is None:
             self.target_altitude_ft = self.altitude_ft
+
+    def consume_fuel(self, dt_s: float) -> None:
+        """Yakıt tüketir ve gerekirse acil durum uyarısı bayrağını tetikler."""
+        if self.flight_state is FlightState.LANDED:
+            return
+        consumed = self.fuel_burn_rate_kg_s * dt_s
+        self.fuel_kg = max(0.0, self.fuel_kg - consumed)
+        if self.fuel_kg < 1200.0 and self.emergency is None:
+            self.emergency = "LOW_FUEL"
+            self.squawk_code = "7700"

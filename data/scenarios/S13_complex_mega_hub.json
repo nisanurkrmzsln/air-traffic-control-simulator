@@ -1,0 +1,149 @@
+{
+  "id": "S13",
+  "name": "Karmaşık Mega Hava Sahası (Havalimanları, Yasak Bölgeler, Fırtına)",
+  "description": "İstanbul (LTFM) ve Ankara (LTAC) merkezli hava sahasında çoklu havalimanı, askeri yasak bölge, fırtına ve yoğun hava trafiği.",
+  "duration_s": 800.0,
+  "airports": [
+    {
+      "icao": "LTFM",
+      "name": "İstanbul Havalimanı",
+      "x": -25.0,
+      "y": 15.0,
+      "elevation_ft": 300.0,
+      "runways": [
+        {
+          "id": "35L",
+          "start_x": -25.0,
+          "start_y": 13.5,
+          "end_x": -25.0,
+          "end_y": 16.5,
+          "elevation_ft": 300.0,
+          "ils_cone_length_nm": 14.0
+        }
+      ]
+    },
+    {
+      "icao": "LTAC",
+      "name": "Ankara Esenboğa",
+      "x": 25.0,
+      "y": -15.0,
+      "elevation_ft": 3100.0,
+      "runways": [
+        {
+          "id": "03R",
+          "start_x": 24.0,
+          "start_y": -16.5,
+          "end_x": 26.0,
+          "end_y": -13.5,
+          "elevation_ft": 3100.0,
+          "ils_cone_length_nm": 14.0
+        }
+      ]
+    }
+  ],
+  "restricted_areas": [
+    {
+      "id": "LTR-42",
+      "name": "Askeri Eğitim Sahası",
+      "lower_alt_ft": 0.0,
+      "upper_alt_ft": 45000.0,
+      "polygon": [
+        [5.0, 5.0],
+        [18.0, 5.0],
+        [18.0, 18.0],
+        [5.0, 18.0]
+      ]
+    }
+  ],
+  "weather": [
+    {
+      "id": "CB_KARADENIZ",
+      "x": -5.0,
+      "y": 28.0,
+      "radius_nm": 10.0,
+      "severity": "SEVERE",
+      "top_altitude_ft": 36000.0,
+      "drift_vx_kt": 15.0,
+      "drift_vy_kt": -5.0
+    }
+  ],
+  "waypoints": [
+    {"id": "YAA", "x": -10.0, "y": 0.0},
+    {"id": "GAYDU", "x": -20.0, "y": 5.0},
+    {"id": "BIG", "x": -35.0, "y": 10.0},
+    {"id": "ANK", "x": 15.0, "y": -10.0},
+    {"id": "ESB", "x": 20.0, "y": -20.0}
+  ],
+  "aircraft": [
+    {
+      "id": "THY101",
+      "aircraft_type": "B738",
+      "x": -25.0,
+      "y": 3.0,
+      "altitude_ft": 3200.0,
+      "speed_kt": 150.0,
+      "heading_deg": 0.0,
+      "destination_airport": "LTFM",
+      "assigned_runway_id": "35L",
+      "flight_state": "APPROACH"
+    },
+    {
+      "id": "THY102",
+      "aircraft_type": "A320",
+      "x": 20.0,
+      "y": -25.0,
+      "altitude_ft": 6500.0,
+      "speed_kt": 210.0,
+      "heading_deg": 35.0,
+      "destination_airport": "LTAC"
+    },
+    {
+      "id": "PGT334",
+      "aircraft_type": "B738",
+      "x": -40.0,
+      "y": -10.0,
+      "altitude_ft": 31000.0,
+      "speed_kt": 440.0,
+      "heading_deg": 65.0,
+      "destination_airport": "LTAC"
+    },
+    {
+      "id": "DLH419",
+      "aircraft_type": "B77W",
+      "x": 35.0,
+      "y": 20.0,
+      "altitude_ft": 33000.0,
+      "speed_kt": 460.0,
+      "heading_deg": 245.0,
+      "destination_airport": "LTFM"
+    },
+    {
+      "id": "BAW651",
+      "aircraft_type": "A320",
+      "x": -30.0,
+      "y": 35.0,
+      "altitude_ft": 35000.0,
+      "speed_kt": 450.0,
+      "heading_deg": 135.0
+    },
+    {
+      "id": "EMG777",
+      "aircraft_type": "B738",
+      "x": 0.0,
+      "y": -5.0,
+      "altitude_ft": 14000.0,
+      "speed_kt": 290.0,
+      "heading_deg": 330.0,
+      "squawk_code": "7700",
+      "emergency": "MAYDAY",
+      "destination_airport": "LTFM"
+    }
+  ],
+  "random_traffic": {
+    "count": 6,
+    "area_nm": 40.0,
+    "altitude_range_ft": [24000, 39000],
+    "speed_range_kt": [380, 480],
+    "prefix": "ENR"
+  }
+}

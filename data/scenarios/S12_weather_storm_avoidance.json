@@ -1,0 +1,49 @@
+{
+  "id": "S12",
+  "name": "Meteorolojik Fırtına Hücresi (CB) ve Kaçınma Rotaları",
+  "description": "Hava sahası merkezinde sürüklenen şiddetli CB fırtına hücresinden kaçınmak için rota saptırma ve vektörleme.",
+  "duration_s": 600.0,
+  "weather": [
+    {
+      "id": "STORM_ALFA",
+      "x": 0.0,
+      "y": 0.0,
+      "radius_nm": 12.0,
+      "severity": "EXTREME",
+      "top_altitude_ft": 39000.0,
+      "drift_vx_kt": 10.0,
+      "drift_vy_kt": -5.0
+    }
+  ],
+  "waypoints": [
+    {"id": "DEV01", "x": -25.0, "y": 0.0},
+    {"id": "DEV02", "x": 0.0, "y": 18.0},
+    {"id": "DEV03", "x": 25.0, "y": 0.0}
+  ],
+  "aircraft": [
+    {
+      "id": "THY441",
+      "aircraft_type": "B77W",
+      "x": -30.0,
+      "y": 0.0,
+      "altitude_ft": 34000.0,
+      "speed_kt": 460.0,
+      "heading_deg": 90.0,
+      "squawk_code": "1421",
+      "route": [
+        {"id": "DEV02", "x": 0.0, "y": 18.0, "altitude_ft": 34000.0},
+        {"id": "DEV03", "x": 25.0, "y": 0.0, "altitude_ft": 34000.0}
+      ]
+    },
+    {
+      "id": "AFR118",
+      "aircraft_type": "A320",
+      "x": -20.0,
+      "y": -3.0,
+      "altitude_ft": 32000.0,
+      "speed_kt": 420.0,
+      "heading_deg": 85.0,
+      "squawk_code": "3118"
+    }
+  ]
+}

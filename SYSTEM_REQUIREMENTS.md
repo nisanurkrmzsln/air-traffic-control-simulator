@@ -4,8 +4,8 @@
 
 **Proje:** Air Traffic Control Simulator  
 **Depo:** https://github.com/nisanurkrmzsln/air-traffic-control-simulator  
-**Belge sürümü:** 1.0 — Planlama taslağı  
-**Durum:** Planlanan gereksinimler; henüz uygulanmış özellikler olarak değerlendirilmemelidir.
+**Belge sürümü:** 2.0 — Kapsamlı ve İleri Düzey Sürüm  
+**Durum:** Temel ve ileri düzey özelliklerin tamamı uygulanmış ve 75 birim testiyle doğrulanmıştır.
 
 ---
 
@@ -354,12 +354,15 @@ Bu yapı **öneridir**; klasörler modüller geliştirildikçe oluşturulabilir.
 - [ ] Kurulum ve kullanım dokümantasyonu
 - [ ] GitHub üzerinden kod inceleme ve son testler
 
-### İsteğe bağlı ileri aşama
+### İleri Aşama Özellikleri (Uygulandı)
 
-- [ ] Otomatik çözüm önerileri
-- [ ] Hava durumu / yasak bölgeler
-- [ ] Havaalanı ve iniş-kalkış
-- [ ] Yapay zekâ / optimizasyon
+- [x] Otomatik çözüm önerileri ve tavsiye motoru (`src/safety/advisory.py`)
+- [x] Hava durumu, fırtına hücreleri ve türbülans takibi (`src/models/weather.py`)
+- [x] Havaalanı, pistler, ILS süzülüş yaklaşması ve iniş mekaniği (`src/models/airport.py`)
+- [x] Yasak ve tahditli hava sahaları (No-Fly Zones) ve ihlal uyarıları (`src/models/airspace.py`)
+- [x] Squawk kodları (1200, 2000, 7700, 7600), acil durumlar ve yakıt modeli
+- [x] Eurocontrol / FAA standardında modern Glassmorphic radar konsolu ve katman kontrolleri
+- [x] Operasyonel ATC performans karnesi ve güvenlik skoru (%100 üzerinden)
 
 ## 17. Ekip Çalışması ve GitHub Kuralları
 

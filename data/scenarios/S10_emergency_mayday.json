@@ -1,0 +1,53 @@
+{
+  "id": "S10",
+  "name": "Acil Durum (Squawk 7700 - Mayday) ve Öncelikli İniş",
+  "description": "Motor arızası bildiren THY770 acil durum ilan eder ve en yakın meydana öncelikli iniş talep eder.",
+  "duration_s": 400.0,
+  "airports": [
+    {
+      "icao": "LTFM",
+      "name": "İstanbul Havalimanı",
+      "x": 0.0,
+      "y": 0.0,
+      "elevation_ft": 300.0,
+      "runways": [
+        {
+          "id": "35L",
+          "start_x": -0.5,
+          "start_y": -1.5,
+          "end_x": -0.5,
+          "end_y": 1.5,
+          "elevation_ft": 300.0,
+          "ils_cone_length_nm": 14.0
+        }
+      ]
+    }
+  ],
+  "aircraft": [
+    {
+      "id": "THY770",
+      "aircraft_type": "B738",
+      "x": -0.5,
+      "y": -12.0,
+      "altitude_ft": 4200.0,
+      "speed_kt": 180.0,
+      "heading_deg": 0.0,
+      "squawk_code": "7700",
+      "emergency": "MAYDAY",
+      "destination_airport": "LTFM",
+      "assigned_runway_id": "35L",
+      "flight_state": "APPROACH"
+    },
+    {
+      "id": "PGT412",
+      "aircraft_type": "A320",
+      "x": 10.0,
+      "y": -5.0,
+      "altitude_ft": 12000.0,
+      "speed_kt": 280.0,
+      "heading_deg": 310.0,
+      "squawk_code": "2451",
+      "destination_airport": "LTFM"
+    }
+  ]
+}
