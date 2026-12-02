@@ -4,7 +4,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import random
-from dataclasses import dataclass, field
+from tempfile import NamedTemporaryFile
+from dataclasses import asdict, dataclass, field
 from typing import Any, Dict, List, Optional
 
 from src.core.simulation import ScheduledCommand, Simulation
@@ -20,6 +21,8 @@ from src.safety.separation import SeparationMinima
 DEFAULT_SCENARIO_DIR = Path(__file__).resolve().parents[2] / "data" / "scenarios"
 
 _PERFORMANCE_KEYS = (
+    "target_heading_deg", "target_altitude_ft", "target_speed_kt", "vertical_speed_fpm",
+    "holding_timer_s", "holding_waypoint_id", "fuel_burn_rate_kg_s",
     "aircraft_type", "min_speed_kt", "max_speed_kt", "max_altitude_ft",
     "max_turn_rate_deg_s", "acceleration_kt_s", "climb_rate_fpm", "descent_rate_fpm",
     "squawk_code", "emergency", "fuel_kg", "destination_airport", "assigned_runway_id",
@@ -211,6 +214,44 @@ def load_scenario(path: str | Path) -> Scenario:
         )
     except KeyError as exc:
         raise ScenarioError(f"{path.name}: eksik alan {exc}") from exc
+
+
+def save_scenario(path: Path, source: Scenario, sim: Simulation) -> None:
+    """Radardaki düzeni yeni bir senaryonun başlangıç durumu olarak kaydeder."""
+    data = asdict(source)
+    del data["scenario_id"]
+    data.update(id=path.stem, name=path.stem, description="", expected="",
+                random_traffic=None, aircraft=[], commands=[])
+    for ac in sim.aircraft.values():
+        spec = {key: getattr(ac, key) for key in _PERFORMANCE_KEYS}
+        spec.update(id=ac.aircraft_id, x=ac.x, y=ac.y, altitude_ft=ac.altitude_ft,
+                    speed_kt=ac.speed_kt, heading_deg=ac.heading_deg,
+                    flight_state=ac.flight_state, route=[_waypoint_data(w) for w in ac.route])
+        data["aircraft"].append(spec)
+
+    for command in sim.pending_commands:
+        value = command.value
+        if command.command_type == CommandType.ASSIGN_ROUTE:
+            value = [_waypoint_data(w) for w in value]
+        data["commands"].append(dict(time_s=max(0, command.time_s - sim.time_s),
+                                     command_type=command.command_type, value=value,
+                                     aircraft_id=command.aircraft_id))
+
+    for spec, cell in zip(data["weather"], sim.weather_cells):
+        spec.update(x=cell.center_x, y=cell.center_y)
+
+    content = json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
+    with NamedTemporaryFile(dir=path.parent, delete=False) as temp:
+        temporary = Path(temp.name)
+    try:
+        temporary.write_text(content, encoding="utf-8")
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def _waypoint_data(w: Waypoint) -> dict:
+    return dict(id=w.waypoint_id, x=w.x, y=w.y, altitude_ft=w.altitude_ft)
 
 
 def list_scenarios(directory: str | Path = DEFAULT_SCENARIO_DIR) -> List[Path]:

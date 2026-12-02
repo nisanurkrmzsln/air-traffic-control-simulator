@@ -136,8 +136,15 @@ class ConflictDetector:
                     changes.append(AlertChange(AlertChangeKind.CHANGED, alert, previous))
 
         for key in [k for k in self._active if k not in seen]:
-            alert = self._active.pop(key)
-            alert.resolved_time_s = time_s
-            self.resolved.append(alert)
-            changes.append(AlertChange(AlertChangeKind.RESOLVED, alert))
+            changes.append(self._resolve(key, time_s))
         return changes
+
+    def remove_aircraft(self, aircraft_id: str, time_s: float) -> List[AlertChange]:
+        affected = [pair for pair in self._active if aircraft_id in pair]
+        return [self._resolve(pair, time_s) for pair in affected]
+
+    def _resolve(self, pair: Tuple[str, str], time_s: float) -> AlertChange:
+        alert = self._active.pop(pair)
+        alert.resolved_time_s = time_s
+        self.resolved.append(alert)
+        return AlertChange(AlertChangeKind.RESOLVED, alert)

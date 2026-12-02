@@ -12,11 +12,11 @@ from PySide6.QtGui import QColor, QFont
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFormLayout, QGroupBox,
     QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMainWindow,
-    QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QSlider, QSplitter,
+    QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QSlider, QScrollArea, QSplitter,
     QTabWidget, QVBoxLayout, QWidget,
 )
 
-from src.core.scenario import Scenario, ScenarioError, list_scenarios, load_scenario
+from src.core.scenario import Scenario, list_scenarios, load_scenario, save_scenario
 from src.core.simulation import SimState, Simulation
 from src.models.aircraft import Aircraft, FlightState
 from src.models.command import CommandStatus, CommandType
@@ -97,7 +97,7 @@ QTabBar::tab {
     background-color: #09131a;
     border: 1px solid #19313d;
     color: #8bb8cb;
-    padding: 6px 12px;
+    padding: 6px 7px;
     margin-right: 2px;
     border-top-left-radius: 4px;
     border-top-right-radius: 4px;
@@ -150,22 +150,29 @@ class MainWindow(QMainWindow):
         side_layout.addWidget(self._build_top_simulation_box())
 
         self.tabs = QTabWidget()
-        self.tabs.addTab(self._build_flight_control_tab(), "Uçuş & Komut")
-        self.tabs.addTab(self._build_advisory_tab(), "Çözüm Önerisi")
-        self.tabs.addTab(self._build_layers_tab(), "Katmanlar")
-        self.tabs.addTab(self._build_spawn_tab(), "Trafik Ekle")
-        self.tabs.addTab(self._build_evaluation_tab(), "ATC Karnesi")
+        for page, title in (
+            (self._build_flight_control_tab(), "Uçuş & Komut"),
+            (self._build_advisory_tab(), "Çözüm Önerisi"),
+            (self._build_layers_tab(), "Katmanlar"),
+            (self._build_spawn_tab(), "Trafik Ekle"),
+            (self._build_evaluation_tab(), "ATC Karnesi"),
+        ):
+            scroll = QScrollArea()
+            scroll.setWidgetResizable(True)
+            scroll.setWidget(page)
+            self.tabs.addTab(scroll, title)
         side_layout.addWidget(self.tabs, 1)
 
         side_widget = QWidget()
         side_widget.setLayout(side_layout)
-        side_widget.setMaximumWidth(420)
+        side_widget.setMinimumWidth(350)
 
         # Üst Splitter: Sol Radar, Sağ Yan Konsol
         top_splitter = QSplitter(Qt.Horizontal)
         top_splitter.addWidget(self.radar)
         top_splitter.addWidget(side_widget)
-        top_splitter.setStretchFactor(0, 1)
+        top_splitter.setChildrenCollapsible(False)
+        top_splitter.setSizes([800, 520])
 
         # Alt Olay Günlüğü
         self.log = QPlainTextEdit(readOnly=True)
@@ -217,6 +224,20 @@ class MainWindow(QMainWindow):
         row1.addWidget(load_btn)
         lay.addLayout(row1)
 
+        files = QHBoxLayout()
+        open_btn = QPushButton("Dosyadan Aç")
+        open_btn.clicked.connect(self._open_scenario_file)
+        save_btn = QPushButton("Senaryoyu Kaydet")
+        save_btn.clicked.connect(self._save_scenario_file)
+        files.addWidget(open_btn)
+        files.addWidget(save_btn)
+        lay.addLayout(files)
+
+        self.remove_btn = QPushButton("Seçili Uçağı Kaldır")
+        self.remove_btn.setEnabled(False)
+        self.remove_btn.clicked.connect(self._remove_selected_aircraft)
+        lay.addWidget(self.remove_btn)
+
         # Başlat / Sıfırla / Hız
         row2 = QHBoxLayout()
         self.start_btn = QPushButton("Başlat")
@@ -236,6 +257,7 @@ class MainWindow(QMainWindow):
 
         self.time_label = QLabel()
         self.time_label.setFont(QFont("Consolas", 9, QFont.Bold))
+        self.time_label.setWordWrap(True)
         lay.addWidget(self.time_label)
         return box
 
@@ -254,6 +276,7 @@ class MainWindow(QMainWindow):
             )
         }
         for k, lbl in self.info.items():
+            lbl.setWordWrap(True)
             form.addRow(k, lbl)
         lay.addWidget(info_box)
 
@@ -556,13 +579,43 @@ class MainWindow(QMainWindow):
         self.log.appendPlainText(f"[{_mmss(event.sim_time_s)}] {event.event_type.value}: {event.description}")
 
     def _load_selected_scenario(self) -> None:
-        path: Optional[Path] = self.scenario_combo.currentData()
+        self._load_path(self.scenario_combo.currentData())
+
+    def _open_scenario_file(self) -> None:
+        filename, _ = QFileDialog.getOpenFileName(self, "Senaryo aç", "", "Senaryo (*.json)")
+        if filename:
+            self._load_path(Path(filename))
+
+    def _save_scenario_file(self) -> None:
+        filename, _ = QFileDialog.getSaveFileName(
+            self, "Senaryoyu kaydet", f"{self.scenario.scenario_id}_kayit.json", "Senaryo (*.json)")
+        if not filename:
+            return
+        path = Path(filename)
+        try:
+            save_scenario(path, self.scenario, self.sim)
+        except (OSError, ValueError) as exc:
+            QMessageBox.warning(self, "Kayıt başarısız", str(exc))
+            return
+        self._select_scenario_path(path)
+        self.statusBar().showMessage(f"Senaryo kaydedildi: {path}")
+
+    def _select_scenario_path(self, path: Path) -> None:
+        index = next((i for i in range(self.scenario_combo.count())
+                      if self.scenario_combo.itemData(i) == path), -1)
+        if index < 0:
+            self.scenario_combo.addItem(path.stem, path)
+            index = self.scenario_combo.count() - 1
+        self.scenario_combo.setCurrentIndex(index)
+
+    def _load_path(self, path: Path) -> None:
         try:
             scenario = load_scenario(path)
             sim = scenario.build_simulation()
-        except ScenarioError as exc:
+        except (ValueError, TypeError, AttributeError, IndexError) as exc:
             self.statusBar().showMessage(f"Senaryo yüklenemedi: {exc}")
             return
+        self._select_scenario_path(path)
         self.scenario, self.sim = scenario, sim
         sim.set_time_multiplier(self.speed_combo.currentData())
         self._attach(sim)
@@ -632,6 +685,13 @@ class MainWindow(QMainWindow):
         self.apply_adv_btn.setEnabled(False)
 
     # -- Bilgi ve Uyarı Güncellemeleri ------------------------------------------
+    def _remove_selected_aircraft(self) -> None:
+        aircraft_id = self.radar.selected_id
+        if aircraft_id in self.sim.aircraft:
+            self._send(CommandType.REMOVE_AIRCRAFT, aircraft_id)
+            self._on_selected("")
+            self._refresh_alerts_and_advisories()
+
     def _on_selected(self, aircraft_id: str) -> None:
         self.radar.set_selected(aircraft_id)
         ac = self.sim.aircraft.get(aircraft_id)
@@ -644,6 +704,7 @@ class MainWindow(QMainWindow):
 
     def _refresh_info(self) -> None:
         ac = self.sim.aircraft.get(self.radar.selected_id)
+        self.remove_btn.setEnabled(ac is not None)
         if ac is None:
             for w in self.info.values():
                 w.setText("—")

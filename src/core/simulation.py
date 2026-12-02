@@ -75,8 +75,8 @@ class Simulation:
         self.total_aircraft_handled = 0
         self.successful_landings = 0
         self.separation_violations = 0
-        self._warned_weather_pairs: Set[str] = set()
-        self._warned_airspace_pairs: Set[str] = set()
+        self._warned_weather_pairs: Set[tuple[str, str]] = set()
+        self._warned_airspace_pairs: Set[tuple[str, str]] = set()
         self._warned_emergency_ids: Set[str] = set()
 
         self._accumulator = 0.0
@@ -128,6 +128,10 @@ class Simulation:
 
     def add_restricted_area(self, area: RestrictedArea) -> None:
         self.restricted_areas.append(area)
+
+    @property
+    def pending_commands(self) -> List[ScheduledCommand]:
+        return self._scheduled[self._scheduled_index:]
 
     def schedule_command(self, scheduled: ScheduledCommand) -> None:
         self._scheduled.append(scheduled)
@@ -217,7 +221,23 @@ class Simulation:
         ac = self.aircraft.get(aircraft_id) if aircraft_id else None
         if ac is None:
             raise CommandValidationError(f"Bilinmeyen uçak: {aircraft_id}")
+        if command_type is CommandType.REMOVE_AIRCRAFT:
+            self._remove_aircraft(ac.aircraft_id)
+            return f"{ac.aircraft_id} hava sahasından kaldırıldı"
         return apply_aircraft_command(command_type, ac, value)
+
+    def _remove_aircraft(self, aircraft_id: str) -> None:
+        del self.aircraft[aircraft_id]
+        self._initial_aircraft.pop(aircraft_id, None)
+        completed = self._scheduled[:self._scheduled_index]
+        self._scheduled_index = sum(c.aircraft_id != aircraft_id for c in completed)
+        self._scheduled = [c for c in self._scheduled if c.aircraft_id != aircraft_id]
+        self._warned_emergency_ids.discard(aircraft_id)
+        for pairs in (self._warned_weather_pairs, self._warned_airspace_pairs):
+            pairs.difference_update({pair for pair in pairs if pair[0] == aircraft_id})
+        for change in self.detector.remove_aircraft(aircraft_id, self.time_s):
+            self._log_alert_change(change)
+        self.log_event(EventType.AIRCRAFT_REMOVED, f"{aircraft_id} kaldırıldı", aircraft_id)
 
     def _run_scheduled(self) -> None:
         while (self._scheduled_index < len(self._scheduled)
@@ -322,7 +342,7 @@ class Simulation:
             return
         for cell in self.weather_cells:
             if cell.contains(ac.x, ac.y, ac.altitude_ft):
-                key = f"{ac.aircraft_id}-{cell.cell_id}"
+                key = (ac.aircraft_id, cell.cell_id)
                 if key not in self._warned_weather_pairs:
                     self._warned_weather_pairs.add(key)
                     self.log_event(EventType.WEATHER_TURBULENCE,
@@ -334,7 +354,7 @@ class Simulation:
             return
         for area in self.restricted_areas:
             if area.contains(ac.x, ac.y, ac.altitude_ft):
-                key = f"{ac.aircraft_id}-{area.area_id}"
+                key = (ac.aircraft_id, area.area_id)
                 if key not in self._warned_airspace_pairs:
                     self._warned_airspace_pairs.add(key)
                     self.log_event(EventType.AIRSPACE_VIOLATION,

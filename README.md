@@ -49,6 +49,10 @@ python main.py --headless --scenario S11 --duration 200   # Arayüzsüz çalış
 python main.py --headless --scenario S06 --db data/events.db  # Olayları SQLite veritabanına kaydeder
 ```
 
+Radarda bir uçağa tıklayıp **Simülasyon Kontrolü → Seçili Uçağı Kaldır** ile o uçağı ve bekleyen komutlarını mevcut düzenden çıkarabilirsiniz.
+
+**Senaryo kaydı.** Simülasyon Kontrolü panelinde **Senaryoyu Kaydet** ile mevcut uçak düzenini JSON dosyasına yazın. **Dosyadan Aç** ile bu düzeni yeni bir senaryo olarak başlatabilirsiniz. Uçuş hedefleri, kalan rotalar ve bekleyen komutlar korunur. Simülasyon saati ve skor yeni oturumla başlar.
+
 ### Windows Kullanıcıları İçin Tek Tıkla Başlatma:
 Proje klasöründeki [`Calistir.bat`](Calistir.bat) dosyasına çift tıklayarak doğrudan simülatörü başlatabilirsiniz.
 
