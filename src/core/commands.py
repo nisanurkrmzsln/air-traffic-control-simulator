@@ -8,6 +8,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from src.core.units import normalize_heading
 from src.models.aircraft import Aircraft, FlightState
 from src.models.command import CommandType
 from src.models.waypoint import Waypoint

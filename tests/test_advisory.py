@@ -1,4 +1,6 @@
 """Otomatik çözüm önerisi algoritması testleri."""
+from main import find_scenario
+from src.models.command import CommandStatus, CommandType
 from src.models.aircraft import Aircraft
 from src.safety.advisory import find_resolution_advisory
 from src.safety.separation import SeparationMinima, compute_cpa
@@ -22,3 +24,16 @@ def test_advisory_generates_safe_resolution():
     assert adv.expected_cpa_nm >= 5.0 or adv.expected_cpa_alt_diff_ft >= 1000.0
     assert adv.target_aircraft_id in ("THY1", "PGT2")
     assert adv.action_type in ("HEADING", "ALTITUDE", "SPEED")
+
+
+def test_s03_applies_recommended_turn():
+    sim = find_scenario("S03").build_simulation()
+    sim.step()
+    advisory = next(a for a in sim.get_active_advisories() if a.action_type == "HEADING")
+    aircraft = sim.aircraft[advisory.target_aircraft_id]
+    original_heading = aircraft.heading_deg
+    command = sim.submit_command(CommandType.APPLY_ADVISORY, aircraft.aircraft_id, advisory)
+    assert command.status == CommandStatus.APPLIED
+    assert aircraft.target_heading_deg == advisory.suggested_value
+    sim.step()
+    assert aircraft.heading_deg != original_heading

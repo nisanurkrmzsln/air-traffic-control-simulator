@@ -1,4 +1,5 @@
 """Hava durumu ve fırtına hücresi testleri."""
+from main import find_scenario
 from src.models.weather import WeatherCell, WeatherSeverity
 
 
@@ -26,3 +27,20 @@ def test_weather_cell_contains():
 
     # Hücrenin yatayda tam içinde ama fırtına tavanının üstünde (FL410): dışında
     assert cell.contains(10.0, 10.0, 41000.0) is False
+
+
+def test_s13_reset_repeats_weather_motion():
+    sim = find_scenario("S13").build_simulation()
+
+    def positions():
+        return [(cell.center_x, cell.center_y) for cell in sim.weather_cells]
+
+    initial = positions()
+    sim.run_for(20)
+    advanced = positions()
+    assert advanced != initial
+    for _ in range(2):
+        sim.reset()
+        assert positions() == initial
+        sim.run_for(20)
+        assert positions() == advanced

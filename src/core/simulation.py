@@ -66,6 +66,7 @@ class Simulation:
 
         # Gelişmiş Hava Sahası Varlıkları
         self.airports: Dict[str, Airport] = {}
+        self._initial_weather_cells: List[WeatherCell] = []
         self.weather_cells: List[WeatherCell] = []
         self.restricted_areas: List[RestrictedArea] = []
         self.wind_vx_kt: float = 0.0
@@ -125,6 +126,7 @@ class Simulation:
 
     def add_weather_cell(self, cell: WeatherCell) -> None:
         self.weather_cells.append(cell)
+        self._initial_weather_cells.append(copy.deepcopy(cell))
 
     def add_restricted_area(self, area: RestrictedArea) -> None:
         self.restricted_areas.append(area)
@@ -161,6 +163,7 @@ class Simulation:
         self.step_count = 0
         self._accumulator = 0.0
         self.aircraft = {k: copy.deepcopy(v) for k, v in self._initial_aircraft.items()}
+        self.weather_cells = copy.deepcopy(self._initial_weather_cells)
         self.detector.reset()
         self.events.clear()
         self.commands.clear()
